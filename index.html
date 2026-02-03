@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Cinematic Love Story</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --primary-color: #ff4d6d;
+  --premium-glass: rgba(255, 255, 255, 0.15);
+  --button-gradient: linear-gradient(45deg, #ff4d6d, #ff8fa3);
+}
+
+*{
+  margin:0; padding:0; box-sizing:border-box;
+  font-family: 'Hind Siliguri', sans-serif;
+}
+
+body{
+  height:100vh;
+  background: radial-gradient(circle at center, #2c0211 0%, #000 100%);
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  position: relative;
+}
+
+/* Stars Background */
+.star{
+  position:absolute; width:2px; height:2px;
+  background:white; border-radius:50%;
+  opacity:0.8; animation:twinkle 3s infinite alternate;
+}
+
+@keyframes twinkle{ from{opacity:0.2;} to{opacity:1;} }
+
+/* Floating Hearts */
+.heart{
+  position:absolute; bottom:-20px; color:rgba(255, 77, 109, 0.3);
+  font-size:20px; pointer-events: none;
+  animation: float 10s linear infinite; filter: blur(1px);
+}
+@keyframes float{
+  0%{transform:translateY(0) rotate(0deg) scale(0.5); opacity:0;}
+  20%{opacity:0.6;}
+  100%{transform:translateY(-110vh) rotate(360deg) scale(1.5); opacity:0;}
+}
+
+/* Card */
+.card{
+  width:90%; max-width:450px;
+  background: var(--premium-glass);
+  backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+  border-radius:30px; padding:50px 35px; text-align:center;
+  box-shadow:0 25px 50px rgba(0,0,0,0.5);
+  border:1px solid rgba(255,255,255,0.2);
+  position: relative; z-index:5;
+}
+
+/* Text */
+.text-container{ min-height:160px; display:flex; align-items:center; justify-content:center; }
+.text{ font-size:22px; line-height:1.8; color:#fff; transition: opacity 0.5s; }
+
+/* Buttons */
+.buttons{ margin-top:40px; display:flex; justify-content:center; gap:20px; min-height: 50px; }
+button{ border:none; cursor:pointer; border-radius:50px; transition:.4s; outline: none; }
+.premium-btn{
+  padding:14px 35px; font-size:17px; color:white; background: var(--button-gradient);
+  box-shadow: 0 10px 20px rgba(255, 77, 109, 0.3);
+}
+.premium-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(255, 77, 109, 0.5); }
+.no-btn{ padding:14px 30px; background:rgba(255,255,255,0.1); color:#ccc; }
+
+/* Reply Section */
+.reply-section{display:none; margin-top:25px;}
+input{width:100%; padding:15px; border-radius:15px; border:1px solid rgba(255,77,109,0.3); background:rgba(0,0,0,0.4); color:white; text-align:center;}
+.whatsapp-btn{margin-top:15px; background:#25d366; padding:15px 30px; color:white; font-weight:700; border-radius: 50px;}
+
+/* Slider */
+.slider-container{display:none; width:100%; height:220px; margin-top:25px; border-radius:20px; overflow:hidden; position:relative;}
+.slider-image{width:100%; height:100%; object-fit:cover; position:absolute; opacity:0; transition:1.5s; transform: scale(1.1);}
+.slider-image.active{opacity:1; transform: scale(1);}
+
+/* Confetti */
+.confetti{position:absolute; z-index:20; animation:confetti-fall 4s linear forwards; top: -10px;}
+@keyframes confetti-fall{
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="text-container">
+    <div id="text" class="text"></div>
+  </div>
+
+  <div class="slider-container" id="imageSlider"></div>
+
+  <div id="replySection" class="reply-section">
+    <input type="text" id="userReply" placeholder="এই মুহূর্তে তোমার হৃদয় কী বলতে চায়…">
+    <button class="whatsapp-btn" onclick="sendReply()">
+      <i class="fab fa-whatsapp"></i> উত্তর পাঠাও
+    </button>
+  </div>
+
+  <div class="buttons" id="buttons"></div>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="romantic_track.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const steps=[
+  "জানো, এই বিশাল মহাবিশ্বে কিছু মানুষ থাকে—যাদের দেখা হওয়ার আগেই আত্মার মধ্যে অদ্ভুত টান তৈরি হয়ে যায়… ✨",
+  "আমার জীবনটাও ঠিক তেমনই এলোমেলো ছিল, যতক্ষণ না তুমি নিঃশব্দে সেখানে জায়গা করে নিলে।",
+  "মির্জা গালিব হয়তো এমনই কোনো ভালোবাসার কথা ভেবেই লিখেছিলেন—ভালোবাসা যুক্তির নয়, অনুভূতির।",
+  "তোমার হাসিটা আমার কাছে শুধু হাসি নয়, ওটা আমার ক্লান্ত দিনের সবচেয়ে সুন্দর বিশ্রাম।",
+  "আমি চাই আমাদের গল্পটা এমন হোক—যেখানে ঝড় আসবে, কিন্তু হাত ছাড়ার কথা কোনোদিন আসবে না।",
+  "হয়তো আমি নিখুঁত নই, ভুলে ভরা মানুষ—কিন্তু তোমাকে ভালোবাসার ক্ষেত্রে আমি ভীষণ সত্যি।",
+  "আজ আর ঘুরিয়ে নয়, আল্লাহকে সাক্ষী রেখে সরাসরি তোমাকে একটা কথা বলতে চাই… ✨",
+  "তুমি কি আমার এই অসম্পূর্ণ জীবনের সবচেয়ে সুন্দর সিদ্ধান্ত হতে চাও?"
+];
+
+let index=0;
+let isTyping = false;
+const textDiv=document.getElementById("text");
+const buttonsDiv=document.getElementById("buttons");
+const bgMusic=document.getElementById("bgMusic");
+const slider=document.getElementById("imageSlider");
+const replySection=document.getElementById("replySection");
+
+// --- আপনার ছবির নামগুলো এখানে দিন (GitHub-এ ছবির নামের সাথে মিল থাকতে হবে) ---
+const myImages=["image1.jpg","image2.jpg","image3.jpg"]; 
+
+function showStep(){
+  if(isTyping) return;
+  buttonsDiv.innerHTML="";
+  if(index === 0) bgMusic.play().catch(()=>{});
+
+  typeWriter(steps[index], ()=> {
+    let b=document.createElement("button");
+    b.className="premium-btn";
+    b.innerText=index===steps.length-1?"আমি শুনছি":"তারপর";
+    b.onclick=index===steps.length-1?finalQuestion:()=>{index++;showStep();};
+    buttonsDiv.appendChild(b);
+  });
+}
+
+function typeWriter(text, callback){
+  isTyping = true;
+  textDiv.innerHTML="";
+  let i=0;
+  function typing(){
+    if(i<text.length){
+      textDiv.innerHTML += text[i];
+      i++;
+      setTimeout(typing, 50);
+    }else{ 
+      isTyping = false;
+      if(callback) callback(); 
+    }
+  }
+  typing();
+}
+
+function finalQuestion(){
+  if(isTyping) return;
+  buttonsDiv.innerHTML="";
+  typeWriter("তুমি কি সারাজীবনের জন্য আমার পাশে থাকবে? 🌹", ()=>{
+    buttonsDiv.innerHTML=`
+      <button class="premium-btn" onclick="propose()">হ্যাঁ, থাকবো!</button>
+      <button class="no-btn" onclick="noClick()">না</button>`;
+  });
+}
+
+function propose(){
+  startConfetti();
+  textDiv.innerHTML=`
+    <h1 style="color:#ff4d6d; font-size:38px; margin-bottom:12px;">I Love You! ❤️</h1>
+    <p style="font-size:18px; color:#eee; line-height:1.8;">
+      আমি তোমাকে শুধু ভালোবাসি না, আমি তোমাকে বেছে নিয়েছি—প্রতিদিন, প্রতিটা মুহূর্তে।<br><br>
+      যদি কখনো আমি ভেঙে পড়ি, শুধু তোমার হাতটা ধরেই আবার উঠে দাঁড়াতে চাই। ✨
+    </p>`;
+  buttonsDiv.innerHTML="";
+  setTimeout(()=>{
+    slider.style.display="block";
+    replySection.style.display="block";
+    loadSlider();
+  },2000);
+}
+
+function sendReply(){
+  const t=document.getElementById("userReply").value.trim();
+  if(!t) return alert("কিছু লিখো 😊");
+  
+  // --- আপনার নাম্বার এখানে দিন (যেমন: 8801700000000) ---
+  const myNumber="8801XXXXXXXXX"; 
+  
+  window.open(`https://wa.me/${myNumber}?text=${encodeURIComponent("My Answer: "+t+" ❤️")}`, "_blank");
+}
+
+function loadSlider(){
+  if(slider.children.length) return;
+  myImages.forEach((s,i)=>{
+    let img=document.createElement("img");
+    img.src=s;
+    img.className=i===0?"slider-image active":"slider-image";
+    slider.appendChild(img);
+  });
+  let c=0;
+  setInterval(()=>{
+    let imgs=document.querySelectorAll(".slider-image");
+    if(imgs.length === 0) return;
+    imgs[c].classList.remove("active");
+    c=(c+1)%imgs.length;
+    imgs[c].classList.add("active");
+  },4000);
+}
+
+function noClick(){
+  textDiv.innerHTML = "<p style='font-size:18px;'>হয়তো আমাদের পথ এক না, কিন্তু তোমার হাসি যেন কখনো ম্লান না হয়। ভালো থেকো… 🌸</p>";
+  buttonsDiv.innerHTML="";
+}
+
+function startConfetti(){
+  for(let i=0;i<100;i++){
+    let c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.width=c.style.height=Math.random()*8+4+"px";
+    c.style.background=["#ff4d6d","#fff","#ffd700"][Math.floor(Math.random()*3)];
+    c.style.animationDelay = Math.random() * 3 + "s";
+    document.body.appendChild(c);
+  }
+}
+
+function createHeart(){
+  let h=document.createElement("div");
+  h.className="heart"; h.innerHTML="❤";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),10000);
+}
+setInterval(createHeart,600);
+
+for(let i=0;i<80;i++){
+  let s=document.createElement("div");
+  s.className="star";
+  s.style.left=Math.random()*100+"vw"; s.style.top=Math.random()*100+"vh";
+  document.body.appendChild(s);
+}
+
+showStep();
+</script>
+</body>
+  </html>
